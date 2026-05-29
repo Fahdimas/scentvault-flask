@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Katalog - ScentVault</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">ScentVault</a>
+            <div class="ms-auto text-white d-flex align-items-center">
+                
+                {% if user.foto %}
+                <img src="{{ url_for('static', filename='profil/' + user.foto) }}" class="rounded-circle me-2" style="width: 35px; height: 35px; object-fit: cover;">
+                {% endif %}
+                
+                <span>Halo, {{ session['username'] }}!</span>
+                
+                {% if role == 'admin' %}
+                    <a href="{{ url_for('admin') }}" class="btn btn-sm btn-primary ms-3">Dashboard Admin</a>
+                {% else %}
+                    <a href="{{ url_for('profil') }}" class="btn btn-sm btn-outline-light ms-3">Profil Saya</a>
+                {% endif %}
+                
+                <a href="{{ url_for('logout') }}" class="btn btn-sm btn-danger ms-2">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}{% for category, message in messages %}<div class="alert alert-{{ category }}">{{ message }}</div>{% endfor %}{% endif %}
+        {% endwith %}
+
+        <h3 class="mb-4">Etalase Parfum</h3>
+        
+        <div class="row mb-5">
+            {% for p in parfum_list %}
+            <div class="col-md-3 mb-3">
+                <div class="card shadow-sm h-100">
+                    <img src="{{ url_for('static', filename='produk/' + p.gambar) }}" class="card-img-top" style="height: 200px; object-fit: cover;">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ p.nama }}</h5>
+                        <h6 class="card-subtitle mb-2 text-muted">{{ p.brand }}</h6>
+                        <p class="card-text fw-bold mb-1">Rp {{ "{:,}".format(p.harga) }}</p>
+                        <p class="small text-secondary mb-3">Sisa Stok: <span class="fw-bold {% if p.stok == 0 %}text-danger{% endif %}">{{ p.stok }}</span></p>
+
+                        {% if role != 'admin' %}
+                            {% if p.stok > 0 %}
+                                <a href="{{ url_for('beli', parfum_id=p.id) }}" class="btn btn-success w-100">Beli Sekarang</a>
+                            {% else %}
+                                <button class="btn btn-secondary w-100" disabled>Stok Habis</button>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>
